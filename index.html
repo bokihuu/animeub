@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnimeUB - Монголын Anime Нийгмийн Сүлжээ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--pk:#e8005a;--pkl:#ff4d8f;--pu:#a855f7;--bg:#0d0d14;--c1:#16161f;--c2:#1e1e2e;--tx:#f0f0ff;--mt:#888aaa;--br:#2a2a3d}
+body{background:var(--bg);color:var(--tx);font-family:'Nunito',sans-serif}
+.phone{max-width:390px;margin:0 auto;background:var(--bg);min-height:100vh}
+.sbar{display:flex;justify-content:space-between;padding:10px 20px 4px;font-size:12px;color:var(--mt)}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(13,13,20,0.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--br);display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+.logo{font-size:22px;font-weight:900;background:linear-gradient(135deg,#ff4d8f,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ibtn{width:34px;height:34px;border-radius:50%;background:var(--c1);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--mt);transition:all .2s}
+.ibtn:hover{background:var(--c2);color:var(--tx)}
+.page{display:none;overflow-y:auto;max-height:calc(100vh - 110px)}
+.page.active{display:block}
+.bnav{position:sticky;bottom:0;background:rgba(13,13,20,0.97);border-top:1px solid var(--br);display:flex;justify-content:space-around;padding:8px 0 14px}
+.ni{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-size:10px;color:var(--mt);transition:color .2s;position:relative}
+.ni.active{color:var(--pkl)}
+.ni .ic{font-size:20px}
+.bdot{width:7px;height:7px;background:var(--pk);border-radius:50%;position:absolute;top:-1px;right:2px;border:1px solid var(--bg)}
+.composer{background:var(--c1);margin:10px 12px;border-radius:14px;border:1px solid var(--br);overflow:hidden}
+.comp-top{display:flex;gap:10px;padding:12px}
+.comp-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#e8005a,#a855f7);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.comp-input{flex:1;background:var(--c2);border:1px solid var(--br);border-radius:10px;padding:10px 12px;color:var(--tx);font-size:13px;outline:none;font-family:'Nunito',sans-serif;resize:none;min-height:60px}
+.comp-actions{display:flex;gap:8px;padding:8px 12px;border-top:1px solid var(--br);align-items:center;flex-wrap:wrap}
+.comp-btn{display:flex;align-items:center;gap:5px;background:var(--c2);border:1px solid var(--br);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--mt);cursor:pointer;transition:all .2s}
+.comp-btn:hover{border-color:var(--pk);color:var(--pkl)}
+.comp-post{background:linear-gradient(135deg,#e8005a,#a855f7);border:none;border-radius:20px;padding:6px 16px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;margin-left:auto}
+.img-preview{position:relative;margin:0 12px 8px}
+.fake-img{width:100%;border-radius:10px;background:linear-gradient(135deg,#1a0a2e,#0a1a2e);height:160px;display:flex;align-items:center;justify-content:center;font-size:48px}
+.img-remove{position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.7);border:none;border-radius:50%;width:24px;height:24px;color:#fff;cursor:pointer;font-size:12px}
+.stories{display:flex;gap:10px;padding:12px 16px;overflow-x:auto;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;cursor:pointer}
+.sring{width:54px;height:54px;border-radius:50%;padding:2px;background:linear-gradient(135deg,#ff4d8f,#a855f7,#06b6d4)}
+.sinn{width:100%;height:100%;border-radius:50%;overflow:hidden;border:2.5px solid var(--bg);background:var(--c2);display:flex;align-items:center;justify-content:center;font-size:18px}
+.sname{font-size:10px;color:var(--mt);text-align:center;width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.post{background:var(--c1);margin:8px 12px;border-radius:14px;overflow:hidden;border:1px solid var(--br)}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:linear-gradient(135deg,#e8005a,#a855f7)}
+.pun{font-size:13px;font-weight:700}
+.pt{font-size:11px;color:var(--mt)}
+.pbdg{font-size:10px;padding:2px 7px;border-radius:20px;background:rgba(168,85,247,.2);color:#c084fc;border:1px solid rgba(168,85,247,.3)}
+.pimg{width:100%;aspect-ratio:1;background:var(--c2);display:flex;align-items:center;justify-content:center;font-size:56px}
+.atag{margin:6px 12px;display:inline-flex;align-items:center;gap:5px;background:rgba(232,0,90,.15);border:1px solid rgba(232,0,90,.3);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--pkl);cursor:pointer}
+.pact{display:flex;gap:12px;padding:6px 12px 10px;align-items:center}
+.ab{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mt);cursor:pointer;background:none;border:none;transition:color .2s}
+.ab:hover{color:var(--pkl)}
+.ab.lk{color:#ff4d8f}
+.pcap{padding:0 12px 10px;font-size:13px;line-height:1.5}
+.pcap strong{color:var(--pkl)}
+.evc{background:var(--c1);margin:8px 12px;border-radius:14px;overflow:hidden;border:1px solid var(--br);display:flex}
+.evd{width:60px;background:linear-gradient(135deg,#e8005a,#a855f7);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 6px;flex-shrink:0}
+.evm{font-size:9px;font-weight:700;text-transform:uppercase;opacity:.8}
+.evday{font-size:26px;font-weight:900;line-height:1}
+.evi{padding:12px;flex:1}
+.evt{font-size:13px;font-weight:700;margin-bottom:3px}
+.evmeta{font-size:11px;color:var(--mt);margin-bottom:8px}
+.ejoin{background:var(--pk);color:#fff;border:none;border-radius:20px;padding:5px 14px;font-size:11px;font-weight:700;cursor:pointer}
+.recsec{padding:10px 16px}
+.rectitle{font-size:13px;font-weight:700;margin-bottom:10px}
+.recscroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.recscroll::-webkit-scrollbar{display:none}
+.rcard{background:var(--c1);border-radius:10px;overflow:hidden;border:1px solid var(--br);flex-shrink:0;width:110px;cursor:pointer;transition:transform .2s}
+.rcard:hover{transform:scale(1.04)}
+.rcov{height:70px;background:var(--c2);display:flex;align-items:center;justify-content:center;font-size:28px}
+.rinfo{padding:6px}
+.rname{font-size:11px;font-weight:700;line-height:1.2}
+.rgen{font-size:10px;color:var(--mt);margin-top:1px}
+.rrat{font-size:10px;color:#fbbf24}
+.search-wrap{padding:10px 16px}
+.sbar2{display:flex;align-items:center;gap:8px;background:var(--c1);border:1px solid var(--br);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.sbar2 input{background:none;border:none;outline:none;color:var(--tx);font-size:14px;flex:1;font-family:'Nunito',sans-serif}
+.sbar2 input::placeholder{color:var(--mt)}
+.stoggle{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.stog{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600;background:var(--c1);border:1px solid var(--br);color:var(--mt);cursor:pointer;transition:all .2s}
+.stog.on{background:var(--pk);border-color:var(--pk);color:#fff}
+.result-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--br);cursor:pointer}
+.ri-av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ri-name{font-size:14px;font-weight:700}
+.ri-sub{font-size:12px;color:var(--mt);margin-top:2px}
+.freq-btn{margin-left:auto;background:transparent;border:1px solid var(--pk);color:var(--pk);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap}
+.freq-btn:hover,.freq-btn.sent{background:var(--pk);color:#fff}
+.freq-btn.friends{background:rgba(74,222,128,.2);border-color:#4ade80;color:#4ade80}
+.anime-result{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--br)}
+.ar-cover{width:46px;height:60px;border-radius:8px;background:var(--c2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ar-info{flex:1}
+.ar-name{font-size:14px;font-weight:700}
+.ar-meta{font-size:12px;color:var(--mt);margin-top:2px}
+.ar-rat{font-size:12px;color:#fbbf24}
+.add-wl{background:transparent;border:1px solid var(--br);color:var(--mt);border-radius:20px;padding:5px 12px;font-size:11px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.add-wl:hover{border-color:var(--pkl);color:var(--pkl)}
+.prof-cover{height:120px;background:linear-gradient(135deg,#1a0028,#001a28,#0a0a1a);position:relative}
+.prof-cover-edit{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.6);border:1px solid var(--br);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--mt);cursor:pointer}
+.prof-av-wrap{position:relative;display:inline-block;margin-left:16px;margin-top:-36px}
+.prof-av{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#e8005a,#a855f7);display:flex;align-items:center;justify-content:center;font-size:32px;border:3px solid var(--bg)}
+.prof-av-edit{position:absolute;bottom:0;right:0;width:22px;height:22px;border-radius:50%;background:var(--pk);border:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer}
+.prof-info{padding:8px 16px 12px}
+.prof-name{font-size:20px;font-weight:900}
+.prof-handle{font-size:13px;color:var(--mt)}
+.prof-bio{font-size:13px;margin-top:6px;line-height:1.5}
+.prof-stats{display:flex;gap:0;margin-top:12px;background:var(--c1);border-radius:12px;border:1px solid var(--br);overflow:hidden}
+.pst{flex:1;text-align:center;padding:10px 6px;border-right:1px solid var(--br)}
+.pst:last-child{border-right:none}
+.pst-n{font-size:18px;font-weight:900}
+.pst-l{font-size:10px;color:var(--mt)}
+.prof-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pbtn{flex:1;border-radius:10px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;min-width:80px}
+.pbtn.primary{background:linear-gradient(135deg,#e8005a,#a855f7);border:none;color:#fff}
+.pbtn.secondary{background:transparent;border:1px solid var(--br);color:var(--tx)}
+.pbtn.donate{background:linear-gradient(135deg,#f59e0b,#e8005a);border:none;color:#fff}
+.prof-tabs{display:flex;border-bottom:1px solid var(--br);margin-top:4px}
+.ptab{flex:1;text-align:center;padding:10px;font-size:13px;font-weight:600;color:var(--mt);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.ptab.on{color:var(--pkl);border-bottom-color:var(--pk)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}
+.pgitem{aspect-ratio:1;background:var(--c2);display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer}
+.anime-badges{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px}
+.abadge{background:var(--c1);border:1px solid var(--br);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.abadge.on{background:rgba(232,0,90,.2);border-color:var(--pk);color:var(--pkl)}
+.modal-bg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:200;align-items:flex-end;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:var(--c1);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:390px;border-top:1px solid var(--br)}
+.modal-title{font-size:18px;font-weight:900;margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--mt);margin-bottom:16px}
+.donate-amounts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.damount{background:var(--c2);border:1px solid var(--br);border-radius:10px;padding:12px;text-align:center;cursor:pointer;transition:all .2s}
+.damount:hover,.damount.sel{border-color:var(--pk);background:rgba(232,0,90,.15)}
+.damount-n{font-size:16px;font-weight:900;color:var(--pkl)}
+.damount-l{font-size:10px;color:var(--mt)}
+.custom-inp{width:100%;background:var(--c2);border:1px solid var(--br);border-radius:10px;padding:10px 14px;color:var(--tx);font-size:14px;outline:none;font-family:'Nunito',sans-serif;margin-bottom:12px}
+.donate-btn{width:100%;background:linear-gradient(135deg,#f59e0b,#e8005a);border:none;border-radius:12px;padding:13px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px}
+.modal-close{width:100%;background:transparent;border:1px solid var(--br);border-radius:12px;padding:10px;color:var(--mt);font-size:14px;cursor:pointer}
+.upload-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:200;align-items:flex-end;justify-content:center}
+.upload-modal.show{display:flex}
+.upload-sheet{background:var(--c1);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:390px;border-top:1px solid var(--br)}
+.uopt{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--br);cursor:pointer;transition:color .2s}
+.uopt:hover{color:var(--pkl)}
+.uopt:last-child{border-bottom:none}
+.uopt-ic{width:40px;height:40px;border-radius:10px;background:var(--c2);display:flex;align-items:center;justify-content:center;font-size:20px}
+.uopt-name{font-size:14px;font-weight:700}
+.uopt-sub{font-size:12px;color:var(--mt)}
+/* CHAT */
+.glist{padding:8px 0}
+.gitem{display:flex;align-items:center;gap:12px;padding:10px 16px;cursor:pointer;transition:background .2s;border-bottom:1px solid var(--br)}
+.gitem:hover{background:var(--c2)}
+.gav{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.gname{font-size:14px;font-weight:700}
+.glast{font-size:12px;color:var(--mt);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.gbdg{min-width:20px;height:20px;border-radius:10px;background:var(--pk);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;margin-left:auto}
+.chat-view{display:none;flex-direction:column;height:calc(100vh - 110px)}
+.chat-view.active{display:flex}
+.chat-header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--br);background:var(--c1)}
+.chat-back{background:none;border:none;cursor:pointer;font-size:18px;color:var(--mt)}
+.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:75%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.5}
+.msg.them{background:var(--c2);border-bottom-left-radius:4px;align-self:flex-start}
+.msg.me{background:linear-gradient(135deg,#e8005a,#a855f7);border-bottom-right-radius:4px;align-self:flex-end}
+.msgu{font-size:10px;color:var(--mt);margin-bottom:2px}
+.chat-input{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--br);background:var(--c1)}
+.cinp{flex:1;background:var(--c2);border:1px solid var(--br);border-radius:20px;padding:8px 14px;color:var(--tx);font-size:13px;outline:none;font-family:'Nunito',sans-serif}
+.csend{background:var(--pk);border:none;border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:16px;flex-shrink:0}
+/* QUIZ */
+.quiz-home{padding:16px}
+.quiz-banner{background:linear-gradient(135deg,#1a0a2e,#0a1a2e);border:1px solid var(--br);border-radius:16px;padding:20px;margin-bottom:16px;text-align:center}
+.qtimer{font-size:32px;font-weight:900;color:var(--pkl);margin-bottom:6px}
+.qstart{background:linear-gradient(135deg,#e8005a,#a855f7);border:none;border-radius:12px;padding:10px 28px;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.qcats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.qcat{background:var(--c1);border:1px solid var(--br);border-radius:12px;padding:14px;cursor:pointer;transition:all .2s;text-align:center}
+.qcat:hover,.qcat.sel{border-color:var(--pk);background:rgba(232,0,90,.1)}
+.qcard{background:var(--c1);border:1px solid var(--br);border-radius:16px;padding:14px;margin-bottom:8px}
+/* WATCHLIST */
+.wl-tabs{display:flex;padding:0 16px;border-bottom:1px solid var(--br)}
+.wltab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--mt);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.wltab.on{color:var(--pkl);border-bottom-color:var(--pk)}
+.wl-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:10px 12px}
+.wlcard{background:var(--c1);border-radius:10px;overflow:hidden;border:1px solid var(--br);cursor:pointer}
+.wlcov{height:90px;background:var(--c2);display:flex;align-items:center;justify-content:center;font-size:32px;position:relative}
+.wlbadge{position:absolute;top:4px;right:4px;font-size:9px;padding:2px 5px;border-radius:6px;font-weight:700}
+.wlbadge.w{background:rgba(251,191,36,.2);color:#fbbf24;border:1px solid rgba(251,191,36,.3)}
+.wlbadge.wp{background:rgba(34,197,94,.2);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
+.wlinfo{padding:6px 7px}
+.wln{font-size:11px;font-weight:700;line-height:1.2}
+.wlep{font-size:10px;color:var(--mt);margin-top:1px}
+.wlprog{height:3px;background:var(--br);border-radius:2px;margin-top:5px}
+.wlprog div{height:100%;border-radius:2px;background:linear-gradient(90deg,#e8005a,#a855f7)}
+/* ACADEMY */
+.academy{padding:14px 16px}
+.ach-banner{background:linear-gradient(135deg,#0a1628,#1a0a28);border:1px solid var(--br);border-radius:16px;padding:20px;margin-bottom:16px}
+.course{background:var(--c1);border:1px solid var(--br);border-radius:12px;padding:14px;margin-bottom:8px;cursor:pointer;transition:all .2s}
+.course:hover{border-color:rgba(232,0,90,.4)}
+.cic{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:var(--c2)}
+.cpbar{height:4px;background:var(--br);border-radius:2px}
+.cpbar div{height:100%;border-radius:2px;background:linear-gradient(90deg,#e8005a,#a855f7)}
+.clevel{font-size:10px;padding:2px 8px;border-radius:20px;margin-top:6px;display:inline-block}
+.clevel.b{background:rgba(34,197,94,.2);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
+.clevel.i{background:rgba(251,191,36,.2);color:#fbbf24;border:1px solid rgba(251,191,36,.3)}
+.clevel.a{background:rgba(232,0,90,.2);color:var(--pkl);border:1px solid rgba(232,0,90,.3)}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="sbar"><span>9:41</span><span>5G 🔋</span></div>
+<div class="topbar">
+  <div class="logo">AnimeUB</div>
+  <div style="display:flex;gap:6px">
+    <button class="ibtn" onclick="showPage('search')">🔍</button>
+    <button class="ibtn">🔔</button>
+    <button class="ibtn" onclick="showPage('chat')">💬</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="page active" id="p-home">
+  <div class="stories">
+    <div class="story"><div class="sring" style="background:var(--c2);border:2px dashed var(--br)"><div class="sinn">+</div></div><span class="sname">Нэмэх</span></div>
+    <div class="story"><div class="sring"><div class="sinn">⚔️</div></div><span class="sname">Батнасан</span></div>
+    <div class="story"><div class="sring"><div class="sinn">🌸</div></div><span class="sname">Номин</span></div>
+    <div class="story"><div class="sring"><div class="sinn">🔥</div></div><span class="sname">Тэгшбаяр</span></div>
+    <div class="story"><div class="sring"><div class="sinn">🐉</div></div><span class="sname">Энхболд</span></div>
+  </div>
+  <div class="composer">
+    <div class="comp-top">
+      <div class="comp-av">⚔️</div>
+      <textarea class="comp-input" id="posttext" placeholder="Anime-ийн тухай юу бодож байна?&#10;Зураг, бичлэг нэмж болно..." rows="3"></textarea>
+    </div>
+    <div id="imgpreview" style="display:none;margin:0 12px 8px">
+      <div class="fake-img" id="fakeimg">🎌</div>
+      <button class="img-remove" onclick="removeImg()">✕</button>
+    </div>
+    <div class="comp-actions">
+      <button class="comp-btn" onclick="addImg()">🖼️ Зураг</button>
+      <button class="comp-btn" onclick="addAnimeTag()">⚔️ Anime</button>
+      <button class="comp-btn">😊 Emoji</button>
+      <button class="comp-post" onclick="submitPost()">Нийтлэх</button>
+    </div>
+  </div>
+  <div id="postfeed">
+    <div class="post">
+      <div class="ph"><div class="av">⚔️</div><div style="flex:1"><div style="display:flex;align-items:center;gap:7px"><span class="pun">Батнасан</span><span class="pbdg">AOT фан</span></div><div class="pt">2 цагийн өмнө · UB</div></div><span style="color:var(--mt);cursor:pointer">···</span></div>
+      <div class="pimg">🗡️✨</div>
+      <div class="atag">⚔️ Attack on Titan</div>
+      <div class="pcap"><strong>Батнасан</strong> Eren-ий сүүлчийн нисэлт — anime-ийн хамгийн гайхалтай үзэгдэл 🔥</div>
+      <div class="pact">
+        <button class="ab" id="l1" onclick="lk('l1','lc1')">❤️ <span id="lc1">284</span></button>
+        <button class="ab">💬 42</button>
+        <button class="ab">🔄 18</button>
+        <div style="flex:1"></div>
+        <button class="ab">🔖</button>
+      </div>
+    </div>
+    <div class="evc">
+      <div class="evd"><div class="evm">МАЙ</div><div class="evday">18</div></div>
+      <div class="evi">
+        <div class="evt">UB Anime Cosplay 2025</div>
+        <div class="evmeta">📍 Чингис Хаан талбай · 14:00</div>
+        <button class="ejoin" onclick="this.textContent='✓ Бүртгэлтэй';this.style.background='#16a34a'">Бүртгүүлэх</button>
+      </div>
+    </div>
+    <div class="post">
+      <div class="ph"><div class="av" style="background:linear-gradient(135deg,#ec4899,#a855f7)">🌸</div><div style="flex:1"><div style="display:flex;align-items:center;gap:7px"><span class="pun">Номин</span><span class="pbdg" style="background:rgba(236,72,153,.2);color:#f472b6;border-color:rgba(236,72,153,.3)">Creator</span></div><div class="pt">5 цагийн өмнө</div></div></div>
+      <div class="pimg">🎨✨</div>
+      <div class="atag" style="background:rgba(236,72,153,.15);border-color:rgba(236,72,153,.3);color:#f472b6">🌸 Миний зурсан Tohru</div>
+      <div class="pcap"><strong>Номин</strong> Шинэ зургаа дуусгалаа! Хэн donate хийж дэмжих вэ? 🥺</div>
+      <div class="pact">
+        <button class="ab" id="l2" onclick="lk('l2','lc2')">❤️ <span id="lc2">156</span></button>
+        <button class="ab">💬 31</button>
+        <div style="flex:1"></div>
+        <button class="ab" onclick="openDonate('Номин','🌸')">💝 Donate</button>
+      </div>
+    </div>
+  </div>
+  <div class="recsec">
+    <div class="rectitle">🎯 Чамд санал болгох anime</div>
+    <div class="recscroll">
+      <div class="rcard"><div class="rcov">🔥</div><div class="rinfo"><div class="rname">Demon Slayer</div><div class="rgen">Action</div><div class="rrat">★ 9.7</div></div></div>
+      <div class="rcard"><div class="rcov">👁️</div><div class="rinfo"><div class="rname">Jujutsu Kaisen</div><div class="rgen">Dark Fantasy</div><div class="rrat">★ 9.5</div></div></div>
+      <div class="rcard"><div class="rcov">🏴‍☠️</div><div class="rinfo"><div class="rname">One Piece</div><div class="rgen">Adventure</div><div class="rrat">★ 9.8</div></div></div>
+      <div class="rcard"><div class="rcov">🕵️</div><div class="rinfo"><div class="rname">Spy x Family</div><div class="rgen">Comedy</div><div class="rrat">★ 9.1</div></div></div>
+    </div>
+  </div>
+  <div style="height:20px"></div>
+</div>
+
+<!-- SEARCH -->
+<div class="page" id="p-search">
+  <div class="search-wrap">
+    <div class="sbar2"><span>🔍</span><input type="text" placeholder="Хүн, anime хайх..."><span style="color:var(--mt);cursor:pointer">✕</span></div>
+    <div class="stoggle">
+      <div class="stog on" id="tog-users" onclick="toggleSearch('users')">👤 Хүмүүс</div>
+      <div class="stog" id="tog-anime" onclick="toggleSearch('anime')">🎌 Anime</div>
+      <div class="stog" id="tog-groups" onclick="toggleSearch('groups')">👥 Группүүд</div>
+    </div>
+    <div id="search-users">
+      <div class="result-item"><div class="ri-av" style="background:linear-gradient(135deg,#e8005a,#a855f7)">⚔️</div><div><div class="ri-name">Батнасан</div><div class="ri-sub">47 пост · AOT, JJK фан</div></div><button class="freq-btn friends">✓ Найзууд</button></div>
+      <div class="result-item"><div class="ri-av" style="background:linear-gradient(135deg,#ec4899,#a855f7)">🌸</div><div><div class="ri-name">Номин</div><div class="ri-sub">32 пост · Shojo Creator</div></div><button class="freq-btn" onclick="sendReq(this)">+ Найз болох</button></div>
+      <div class="result-item"><div class="ri-av" style="background:linear-gradient(135deg,#f59e0b,#e8005a)">🔥</div><div><div class="ri-name">Тэгшбаяр</div><div class="ri-sub">89 пост · Shonen фан</div></div><button class="freq-btn" onclick="sendReq(this)">+ Найз болох</button></div>
+      <div class="result-item"><div class="ri-av" style="background:linear-gradient(135deg,#0ea5e9,#16a34a)">🐉</div><div><div class="ri-name">Энхболд</div><div class="ri-sub">21 пост · Dragon Ball фан</div></div><button class="freq-btn" onclick="sendReq(this)">+ Найз болох</button></div>
+      <div class="result-item"><div class="ri-av" style="background:linear-gradient(135deg,#7c3aed,#2563eb)">🌙</div><div><div class="ri-name">Дөлгөөн</div><div class="ri-sub">15 пост · Sailor Moon фан</div></div><button class="freq-btn" onclick="sendReq(this)">+ Найз болох</button></div>
+    </div>
+    <div id="search-anime" style="display:none">
+      <div class="anime-result"><div class="ar-cover">⚔️</div><div class="ar-info"><div class="ar-name">Attack on Titan</div><div class="ar-meta">Action · 87 анги</div><div class="ar-rat">★★★★★ 9.9</div></div><button class="add-wl" onclick="this.textContent='✓ Нэмсэн';this.style.color='#4ade80'">+ Жагсаалт</button></div>
+      <div class="anime-result"><div class="ar-cover">🔥</div><div class="ar-info"><div class="ar-name">Demon Slayer</div><div class="ar-meta">Action · 44 анги</div><div class="ar-rat">★★★★★ 9.7</div></div><button class="add-wl" onclick="this.textContent='✓ Нэмсэн';this.style.color='#4ade80'">+ Жагсаалт</button></div>
+      <div class="anime-result"><div class="ar-cover">👁️</div><div class="ar-info"><div class="ar-name">Jujutsu Kaisen</div><div class="ar-meta">Dark Fantasy · 47 анги</div><div class="ar-rat">★★★★★ 9.5</div></div><button class="add-wl" onclick="this.textContent='✓ Нэмсэн';this.style.color='#4ade80'">+ Жагсаалт</button></div>
+      <div class="anime-result"><div class="ar-cover">🏴‍☠️</div><div class="ar-info"><div class="ar-name">One Piece</div><div class="ar-meta">Adventure · 1000+ анги</div><div class="ar-rat">★★★★★ 9.8</div></div><button class="add-wl" onclick="this.textContent='✓ Нэмсэн';this.style.color='#4ade80'">+ Жагсаалт</button></div>
+    </div>
+    <div id="search-groups" style="display:none">
+      <div class="result-item"><div class="ri-av" style="background:linear-gradient(135deg,#e8005a,#1a0a2e);border-radius:12px">⚔️</div><div><div class="ri-name">AOT Mongolia</div><div class="ri-sub">1.2к гишүүн</div></div><button class="freq-btn" onclick="sendReq(this)">Нэгдэх</button></div>
+      <div class="result-item"><div class="ri-av" style="background:linear-gradient(135deg,#7c3aed,#0a0a2e);border-radius:12px">👁️</div><div><div class="ri-name">JJK Fandom UB</div><div class="ri-sub">890 гишүүн</div></div><button class="freq-btn sent">✓ Гишүүн</button></div>
+      <div class="result-item"><div class="ri-av" style="background:linear-gradient(135deg,#ec4899,#1a0a1a);border-radius:12px">🌸</div><div><div class="ri-name">Shojo & Romance</div><div class="ri-sub">456 гишүүн</div></div><button class="freq-btn" onclick="sendReq(this)">Нэгдэх</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="page" id="p-chat">
+  <div id="grouplist">
+    <div style="padding:10px 16px 6px;font-size:14px;font-weight:700">Группүүд</div>
+    <div class="gitem" onclick="openChat('AOT Mongolia 🇲🇳','⚔️')"><div class="gav" style="background:linear-gradient(135deg,#e8005a,#1a0a2e)">⚔️</div><div style="flex:1;overflow:hidden"><div class="gname">AOT Mongolia 🇲🇳</div><div class="glast">Батнасан: Finale-ийг хэн үзсэн бэ?</div></div><div class="gbdg">3</div></div>
+    <div class="gitem" onclick="openChat('JJK Fandom UB','👁️')"><div class="gav" style="background:linear-gradient(135deg,#7c3aed,#0a0a2e)">👁️</div><div style="flex:1;overflow:hidden"><div class="gname">JJK Fandom UB</div><div class="glast">Оюунаа: Gojo буцаж ирэх үү?</div></div><div class="gbdg">7</div></div>
+    <div class="gitem" onclick="openChat('One Piece Mongolia','🏴‍☠️')"><div class="gav" style="background:linear-gradient(135deg,#0ea5e9,#0a1628)">🏴‍☠️</div><div style="flex:1;overflow:hidden"><div class="gname">One Piece Mongolia</div><div class="glast">Энхболд: Луффи хаанд байна вэ?</div></div></div>
+    <div class="gitem" onclick="openChat('Demon Slayer Fans','🔥')"><div class="gav" style="background:linear-gradient(135deg,#f59e0b,#1a0a0a)">🔥</div><div style="flex:1;overflow:hidden"><div class="gname">Demon Slayer Fans</div><div class="glast">Season 4 хэзээ гарах вэ?</div></div></div>
+    <div style="padding:12px 16px"><button onclick="alert('Шинэ группийн чат үүсгэх!')" style="width:100%;background:rgba(232,0,90,.15);border:1px dashed rgba(232,0,90,.4);border-radius:12px;padding:12px;color:var(--pkl);font-size:13px;font-weight:700;cursor:pointer">+ Шинэ группийн чат үүсгэх</button></div>
+  </div>
+  <div class="chat-view" id="chatview">
+    <div class="chat-header"><button class="chat-back" onclick="closeChat()">←</button><div class="av" id="chatav" style="width:32px;height:32px;font-size:14px">⚔️</div><div style="margin-left:6px"><div style="font-size:14px;font-weight:700" id="chatname">AOT Mongolia</div><div style="font-size:11px;color:var(--mt)">48 гишүүн · 12 онлайн</div></div></div>
+    <div class="msgs" id="msglist">
+      <div><div class="msgu">Батнасан</div><div class="msg them">Finale-ийг хэн үзсэн бэ? 😱</div></div>
+      <div><div class="msgu">Номин</div><div class="msg them">Үзсэн! Гэхдээ уйлахгүй байж чадсангүй 😭</div></div>
+      <div class="msg me">Би ч мөн адил! Season 4 хамгийн шилдэг!</div>
+    </div>
+    <div class="chat-input"><input class="cinp" id="cinp" placeholder="Мессеж бичих..." onkeydown="if(event.key==='Enter')sendMsg()"><button class="csend" onclick="sendMsg()">➤</button></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="page" id="p-quiz">
+  <div class="quiz-home">
+    <div class="quiz-banner">
+      <div style="font-size:20px;font-weight:900;margin-bottom:6px">🏆 7 хоногийн квиз</div>
+      <div style="font-size:13px;color:var(--mt);margin-bottom:10px">Энэ долоо хоногийн шалгалт</div>
+      <div class="qtimer" id="qtimer">02:14:33</div>
+      <div style="font-size:11px;color:var(--mt);margin-bottom:14px">Дараагийн квиз хүртэлх хугацаа</div>
+      <button class="qstart" onclick="startQuiz()">Квиз эхлүүлэх ▶</button>
+    </div>
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px">📚 Сэдвээр тоглох</div>
+    <div class="qcats">
+      <div class="qcat" onclick="selCat(this)"><div style="font-size:28px;margin-bottom:6px">⚔️</div><div style="font-size:13px;font-weight:700">Shonen</div><div style="font-size:11px;color:var(--mt)">124 асуулт</div></div>
+      <div class="qcat" onclick="selCat(this)"><div style="font-size:28px;margin-bottom:6px">🌸</div><div style="font-size:13px;font-weight:700">Shojo</div><div style="font-size:11px;color:var(--mt)">87 асуулт</div></div>
+      <div class="qcat" onclick="selCat(this)"><div style="font-size:28px;margin-bottom:6px">🌀</div><div style="font-size:13px;font-weight:700">Isekai</div><div style="font-size:11px;color:var(--mt)">96 асуулт</div></div>
+      <div class="qcat" onclick="selCat(this)"><div style="font-size:28px;margin-bottom:6px">🤖</div><div style="font-size:13px;font-weight:700">Mecha</div><div style="font-size:11px;color:var(--mt)">62 асуулт</div></div>
+    </div>
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px">🥇 Энэ долоо хоногийн шилдэгүүд</div>
+    <div class="qcard"><div style="display:flex;justify-content:space-between"><span style="color:var(--pkl);font-weight:700">🥇 1-р байр</span><span style="color:var(--mt);font-size:13px">980 оноо</span></div><div style="display:flex;align-items:center;gap:10px;margin-top:8px"><div class="av" style="width:32px;height:32px;font-size:14px;background:linear-gradient(135deg,#fbbf24,#f59e0b)">⚔️</div><span style="font-size:13px;font-weight:600">Батнасан</span><span style="color:#fbbf24;font-weight:700;margin-left:auto">+980 pts</span></div></div>
+    <div class="qcard"><div style="display:flex;justify-content:space-between"><span style="color:var(--pkl);font-weight:700">🥈 2-р байр</span><span style="color:var(--mt);font-size:13px">870 оноо</span></div><div style="display:flex;align-items:center;gap:10px;margin-top:8px"><div class="av" style="width:32px;height:32px;font-size:14px;background:linear-gradient(135deg,#9ca3af,#6b7280)">🌸</div><span style="font-size:13px;font-weight:600">Номин</span><span style="color:#fbbf24;font-weight:700;margin-left:auto">+870 pts</span></div></div>
+    <div id="quizgame" style="display:none;background:var(--c1);border:1px solid var(--br);border-radius:14px;padding:18px;margin-top:12px">
+      <div style="font-size:11px;color:var(--mt);margin-bottom:8px">Асуулт 1/10</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:16px;line-height:1.5">Naruto-д Kakashi-ийн нүдний тусгай чадварыг юу гэдэг вэ?</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button onclick="ansQuiz(this,false)" style="background:var(--c2);border:1px solid var(--br);border-radius:10px;padding:11px 14px;color:var(--tx);text-align:left;font-size:13px;cursor:pointer;font-family:'Nunito',sans-serif">Sharingan</button>
+        <button onclick="ansQuiz(this,false)" style="background:var(--c2);border:1px solid var(--br);border-radius:10px;padding:11px 14px;color:var(--tx);text-align:left;font-size:13px;cursor:pointer;font-family:'Nunito',sans-serif">Byakugan</button>
+        <button onclick="ansQuiz(this,true)" style="background:var(--c2);border:1px solid var(--br);border-radius:10px;padding:11px 14px;color:var(--tx);text-align:left;font-size:13px;cursor:pointer;font-family:'Nunito',sans-serif">Mangekyou Sharingan</button>
+        <button onclick="ansQuiz(this,false)" style="background:var(--c2);border:1px solid var(--br);border-radius:10px;padding:11px 14px;color:var(--tx);text-align:left;font-size:13px;cursor:pointer;font-family:'Nunito',sans-serif">Rinnegan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WATCHLIST -->
+<div class="page" id="p-watch">
+  <div class="wl-tabs">
+    <div class="wltab on">Үзэж байна</div>
+    <div class="wltab" onclick="swlTab(this)">Үзэх</div>
+    <div class="wltab" onclick="swlTab(this)">Дууссан</div>
+  </div>
+  <div class="wl-grid">
+    <div class="wlcard"><div class="wlcov">⚔️<span class="wlbadge wp">Үзэж байна</span></div><div class="wlinfo"><div class="wln">Attack on Titan</div><div class="wlep">87/87</div><div class="wlprog"><div style="width:100%"></div></div></div></div>
+    <div class="wlcard"><div class="wlcov">👁️<span class="wlbadge wp">Үзэж байна</span></div><div class="wlinfo"><div class="wln">JJK Season 2</div><div class="wlep">13/23</div><div class="wlprog"><div style="width:57%"></div></div></div></div>
+    <div class="wlcard"><div class="wlcov">🏴‍☠️<span class="wlbadge w">Үзэх</span></div><div class="wlinfo"><div class="wln">One Piece</div><div class="wlep">0/1000+</div><div class="wlprog"><div style="width:0%"></div></div></div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:10px 12px">
+    <div style="background:var(--c1);border:1px solid var(--br);border-radius:10px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:900;color:var(--pkl)">12</div><div style="font-size:10px;color:var(--mt)">Дууссан</div></div>
+    <div style="background:var(--c1);border:1px solid var(--br);border-radius:10px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:900;color:#fbbf24">3</div><div style="font-size:10px;color:var(--mt)">Үзэж байна</div></div>
+    <div style="background:var(--c1);border:1px solid var(--br);border-radius:10px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:900;color:#4ade80">284</div><div style="font-size:10px;color:var(--mt)">Цаг</div></div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="page" id="p-profile">
+  <div class="prof-cover"><div class="prof-cover-edit" onclick="openUpload('cover')">✏️ Засах</div></div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;padding-right:16px">
+    <div class="prof-av-wrap"><div class="prof-av" id="profav">⚔️</div><div class="prof-av-edit" onclick="openUpload('photo')">📷</div></div>
+    <button class="ibtn">⚙️</button>
+  </div>
+  <div class="prof-info">
+    <div class="prof-name">Батнасан</div>
+    <div class="prof-handle">@batnaasan · UB Anime Fan</div>
+    <div class="prof-bio">🎌 Anime фан | ⚔️ AOT · 👁️ JJK · 🏴‍☠️ OP<br>🎨 Creator болохоор сурч байна</div>
+    <div class="prof-stats">
+      <div class="pst"><div class="pst-n">47</div><div class="pst-l">Пост</div></div>
+      <div class="pst"><div class="pst-n">312</div><div class="pst-l">Дагагч</div></div>
+      <div class="pst"><div class="pst-n">189</div><div class="pst-l">Дагасан</div></div>
+      <div class="pst"><div class="pst-n">24</div><div class="pst-l">Найзууд</div></div>
+    </div>
+    <div class="prof-btns">
+      <button class="pbtn secondary" onclick="openUpload('photo')">📷 Зураг</button>
+      <button class="pbtn secondary">✏️ Засах</button>
+      <button class="pbtn donate" onclick="openDonate('Батнасан','⚔️')">💝 Donate</button>
+    </div>
+  </div>
+  <div style="margin:0 16px 12px;background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(232,0,90,.15));border:1px solid rgba(245,158,11,.3);border-radius:12px;padding:12px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="font-size:20px">🏅</span><div><div style="font-size:13px;font-weight:700">Sponsor хайж байна</div><div style="font-size:11px;color:var(--mt)">Anime бүтээлдээ санхүүжилт хэрэгтэй</div></div></div>
+    <div style="display:flex;gap:8px">
+      <div style="flex:1;background:rgba(0,0,0,.3);border-radius:8px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:900;color:#fbbf24">₮48,000</div><div style="font-size:10px;color:var(--mt)">Цугласан</div></div>
+      <div style="flex:1;background:rgba(0,0,0,.3);border-radius:8px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:900;color:var(--pkl)">₮200,000</div><div style="font-size:10px;color:var(--mt)">Зорилго</div></div>
+    </div>
+    <div style="height:6px;background:var(--br);border-radius:3px;margin-top:10px"><div style="height:100%;width:24%;background:linear-gradient(90deg,#f59e0b,#e8005a);border-radius:3px"></div></div>
+    <div style="font-size:11px;color:var(--mt);text-align:right;margin-top:4px">24% · 12 хүн дэмжлээ</div>
+  </div>
+  <div class="anime-badges">
+    <div class="abadge on">⚔️ AOT</div>
+    <div class="abadge" onclick="this.classList.toggle('on')">👁️ JJK</div>
+    <div class="abadge" onclick="this.classList.toggle('on')">🏴‍☠️ One Piece</div>
+    <div class="abadge" onclick="this.classList.toggle('on')">🔥 Demon Slayer</div>
+    <div class="abadge" onclick="this.classList.toggle('on')">+ Нэмэх</div>
+  </div>
+  <div class="prof-tabs">
+    <div class="ptab on" onclick="switchPTab(this,'pgrid')">📷 Постууд</div>
+    <div class="ptab" onclick="switchPTab(this,'pfriends')">👥 Найзууд</div>
+    <div class="ptab" onclick="switchPTab(this,'pbadges')">🏆 Тэмдэглэл</div>
+  </div>
+  <div class="pgrid" id="pgrid">
+    <div class="pgitem">⚔️</div><div class="pgitem">🔥</div><div class="pgitem">👁️</div>
+    <div class="pgitem">🏴‍☠️</div><div class="pgitem">🌸</div><div class="pgitem">⚡</div>
+    <div class="pgitem">🎨</div><div class="pgitem">🐉</div><div class="pgitem">✨</div>
+  </div>
+  <div id="pfriends" style="display:none;padding:12px 16px">
+    <div class="result-item"><div class="ri-av" style="background:linear-gradient(135deg,#ec4899,#a855f7)">🌸</div><div><div class="ri-name">Номин</div><div class="ri-sub">Shojo Creator</div></div><button class="freq-btn friends">✓ Найзууд</button></div>
+    <div class="result-item"><div class="ri-av" style="background:linear-gradient(135deg,#f59e0b,#e8005a)">🔥</div><div><div class="ri-name">Тэгшбаяр</div><div class="ri-sub">Shonen фан</div></div><button class="freq-btn friends">✓ Найзууд</button></div>
+  </div>
+  <div id="pbadges" style="display:none;padding:12px 16px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div style="background:var(--c1);border:1px solid rgba(251,191,36,.3);border-radius:12px;padding:12px;text-align:center"><div style="font-size:28px">🏆</div><div style="font-size:12px;font-weight:700;margin-top:4px">Квиз Аварга</div><div style="font-size:10px;color:var(--mt)">7 хоног тэргүүлсэн</div></div>
+      <div style="background:var(--c1);border:1px solid rgba(168,85,247,.3);border-radius:12px;padding:12px;text-align:center"><div style="font-size:28px">🎨</div><div style="font-size:12px;font-weight:700;margin-top:4px">Creator</div><div style="font-size:10px;color:var(--mt)">10 зураг нийтэлсэн</div></div>
+    </div>
+  </div>
+  <div style="height:20px"></div>
+</div>
+
+<!-- ACADEMY -->
+<div class="page" id="p-academy">
+  <div class="academy">
+    <div class="ach-banner">
+      <div style="font-size:18px;font-weight:900;margin-bottom:6px">🎓 Creator Academy</div>
+      <div style="font-size:12px;color:var(--mt);line-height:1.6;margin-bottom:14px">Anime creator болох хүслээ биелүүл!</div>
+      <div style="display:flex;gap:16px;margin-bottom:14px">
+        <div style="text-align:center"><div style="font-size:18px;font-weight:900;color:var(--pkl)">1.2к</div><div style="font-size:10px;color:var(--mt)">Сурагч</div></div>
+        <div style="text-align:center"><div style="font-size:18px;font-weight:900;color:var(--pkl)">24</div><div style="font-size:10px;color:var(--mt)">Хичээл</div></div>
+        <div style="text-align:center"><div style="font-size:18px;font-weight:900;color:var(--pkl)">8</div><div style="font-size:10px;color:var(--mt)">Сертификат</div></div>
+      </div>
+      <button style="background:linear-gradient(135deg,#e8005a,#a855f7);border:none;border-radius:10px;padding:9px 22px;color:#fff;font-size:13px;font-weight:700;cursor:pointer">Элсэх ↗</button>
+    </div>
+    <div class="course"><div style="display:flex;gap:12px;align-items:flex-start"><div class="cic">✏️</div><div><div style="font-size:13px;font-weight:700;margin-bottom:3px">Anime зураглалын үндэс</div><div style="font-size:11px;color:var(--mt)">12 хичээл · 4.5 цаг · Багш: Мөнхзул</div><div class="clevel b">Анхан шат</div></div></div><div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mt);margin-bottom:4px"><span>Явц</span><span>3/12</span></div><div class="cpbar"><div style="width:25%"></div></div></div></div>
+    <div class="course"><div style="display:flex;gap:12px;align-items:flex-start"><div class="cic">📝</div><div><div style="font-size:13px;font-weight:700;margin-bottom:3px">Сценари бичих урлаг</div><div style="font-size:11px;color:var(--mt)">8 хичээл · 3 цаг · Багш: Болдбаатар</div><div class="clevel i">Дунд шат</div></div></div><div style="margin-top:10px"><div class="cpbar"><div style="width:0%"></div></div></div></div>
+    <div class="course"><div style="display:flex;gap:12px;align-items:flex-start"><div class="cic">🎬</div><div><div style="font-size:13px;font-weight:700;margin-bottom:3px">Дижитал анимаци</div><div style="font-size:11px;color:var(--mt)">16 хичээл · 8 цаг · Багш: Уянга</div><div class="clevel a">Ахисан шат</div></div></div><div style="margin-top:10px"><div class="cpbar"><div style="width:0%"></div></div></div></div>
+    <div class="course"><div style="display:flex;gap:12px;align-items:flex-start"><div class="cic">🎙️</div><div><div style="font-size:13px;font-weight:700;margin-bottom:3px">Дуу хоолой буулгах</div><div style="font-size:11px;color:var(--mt)">6 хичээл · 2 цаг · Багш: Нарантуяа</div><div class="clevel b">Анхан шат</div></div></div><div style="margin-top:10px"><div class="cpbar"><div style="width:0%"></div></div></div></div>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<!-- DONATE MODAL -->
+<div class="modal-bg" id="donatemodal">
+  <div class="modal">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="av" id="donate-av" style="width:44px;height:44px;font-size:20px">🌸</div><div><div class="modal-title">💝 <span id="donate-name">Номин</span>-г дэмж</div><div class="modal-sub">Anime бүтээлийг нь дэмжиж sponsor болооч!</div></div></div>
+    <div class="donate-amounts">
+      <div class="damount sel" onclick="selAmt(this)"><div class="damount-n">₮1к</div><div class="damount-l">Кофе ☕</div></div>
+      <div class="damount" onclick="selAmt(this)"><div class="damount-n">₮5к</div><div class="damount-l">Дэмжлэг 🌟</div></div>
+      <div class="damount" onclick="selAmt(this)"><div class="damount-n">₮10к</div><div class="damount-l">Sponsor 🏅</div></div>
+    </div>
+    <input class="custom-inp" type="number" placeholder="Өөр дүн оруулах (₮)">
+    <button class="donate-btn" onclick="doDonate()">💝 Donate хийх</button>
+    <button class="modal-close" onclick="closeDonate()">Болих</button>
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="upload-modal" id="uploadmodal">
+  <div class="upload-sheet">
+    <div style="font-size:16px;font-weight:700;margin-bottom:14px" id="uploadtitle">Профайл зураг оруулах</div>
+    <div class="uopt" onclick="closeUpload();alert('Камер нээж байна...')"><div class="uopt-ic">📷</div><div><div class="uopt-name">Камераас авах</div><div class="uopt-sub">Шууд зураг дарах</div></div></div>
+    <div class="uopt" onclick="closeUpload();simulateUpload()"><div class="uopt-ic">🖼️</div><div><div class="uopt-name">Галерейгаас сонгох</div><div class="uopt-sub">Утасны зургаас сонгох</div></div></div>
+    <div class="uopt" onclick="closeUpload()"><div class="uopt-ic">❌</div><div><div class="uopt-name">Болих</div></div></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <div class="ni active" id="n-home" onclick="showPage('home')"><div class="ic">🏠</div><span>Нүүр</span></div>
+  <div class="ni" id="n-search" onclick="showPage('search')"><div class="ic">🔍</div><span>Хайх</span></div>
+  <div class="ni" id="n-chat" onclick="showPage('chat')"><div class="ic">💬</div><div class="bdot"></div><span>Чат</span></div>
+  <div class="ni" id="n-quiz" onclick="showPage('quiz')"><div class="ic">🏆</div><span>Квиз</span></div>
+  <div class="ni" id="n-watch" onclick="showPage('watch')"><div class="ic">📺</div><span>Жагсаалт</span></div>
+  <div class="ni" id="n-academy" onclick="showPage('academy')"><div class="ic">🎓</div><span>Academy</span></div>
+  <div class="ni" id="n-profile" onclick="showPage('profile')"><div class="ic">👤</div><span>Профайл</span></div>
+</div>
+</div>
+
+<script>
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
+  document.getElementById('p-'+p).classList.add('active');
+  const ni=document.getElementById('n-'+p);
+  if(ni)ni.classList.add('active');
+  if(p==='chat'){document.getElementById('grouplist').style.display='block';document.getElementById('chatview').classList.remove('active');}
+}
+function lk(id,cid){
+  const b=document.getElementById(id),c=document.getElementById(cid);
+  const n=parseInt(c.textContent);
+  b.classList.toggle('lk');
+  c.textContent=b.classList.contains('lk')?n+1:n-1;
+}
+function toggleSearch(type){
+  document.querySelectorAll('.stog').forEach(t=>t.classList.remove('on'));
+  document.getElementById('tog-'+type).classList.add('on');
+  document.getElementById('search-users').style.display=type==='users'?'block':'none';
+  document.getElementById('search-anime').style.display=type==='anime'?'block':'none';
+  document.getElementById('search-groups').style.display=type==='groups'?'block':'none';
+}
+function sendReq(btn){
+  btn.classList.add('sent');
+  if(btn.textContent.includes('Найз')||btn.textContent.includes('+')){btn.textContent='✓ Хүсэлт илгээсэн';}
+  else{btn.textContent='✓ Гишүүн';btn.classList.add('friends');}
+}
+function openChat(name,ic){
+  document.getElementById('grouplist').style.display='none';
+  document.getElementById('chatview').classList.add('active');
+  document.getElementById('chatname').textContent=name;
+  document.getElementById('chatav').textContent=ic;
+}
+function closeChat(){
+  document.getElementById('chatview').classList.remove('active');
+  document.getElementById('grouplist').style.display='block';
+}
+function sendMsg(){
+  const inp=document.getElementById('cinp');
+  const txt=inp.value.trim();
+  if(!txt)return;
+  const msgs=document.getElementById('msglist');
+  const d=document.createElement('div');
+  d.innerHTML='<div class="msg me">'+txt+'</div>';
+  msgs.appendChild(d);
+  msgs.scrollTop=msgs.scrollHeight;
+  inp.value='';
+}
+function startQuiz(){
+  document.getElementById('quizgame').style.display='block';
+  document.getElementById('quizgame').scrollIntoView({behavior:'smooth'});
+}
+function selCat(el){
+  document.querySelectorAll('.qcat').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  startQuiz();
+}
+function ansQuiz(btn,correct){
+  btn.parentNode.querySelectorAll('button').forEach(b=>{b.disabled=true;b.style.opacity='0.5'});
+  btn.style.opacity='1';
+  btn.style.background=correct?'rgba(34,197,94,.3)':'rgba(239,68,68,.3)';
+  btn.style.borderColor=correct?'#4ade80':'#f87171';
+}
+function swlTab(el){
+  document.querySelectorAll('.wltab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+}
+function openDonate(name,ic){
+  document.getElementById('donate-name').textContent=name;
+  document.getElementById('donate-av').textContent=ic;
+  document.getElementById('donatemodal').classList.add('show');
+}
+function closeDonate(){document.getElementById('donatemodal').classList.remove('show');}
+function selAmt(el){
+  document.querySelectorAll('.damount').forEach(d=>d.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function doDonate(){closeDonate();setTimeout(()=>alert('✅ Donate амжилттай! Баярлалаа 💝'),200);}
+function openUpload(type){
+  document.getElementById('uploadtitle').textContent=type==='cover'?'Cover зураг оруулах':'Профайл зураг оруулах';
+  document.getElementById('uploadmodal').classList.add('show');
+}
+function closeUpload(){document.getElementById('uploadmodal').classList.remove('show');}
+function simulateUpload(){
+  document.getElementById('profav').textContent='🦊';
+  document.getElementById('profav').style.background='linear-gradient(135deg,#f59e0b,#e8005a)';
+}
+function addImg(){
+  document.getElementById('imgpreview').style.display='block';
+  const emojis=['🎌','⚔️','🔥','👁️','🌸','🐉'];
+  document.getElementById('fakeimg').textContent=emojis[Math.floor(Math.random()*emojis.length)];
+}
+function removeImg(){document.getElementById('imgpreview').style.display='none';}
+function addAnimeTag(){
+  const inp=document.getElementById('posttext');
+  if(!inp.value.includes('#'))inp.value+=' #AOT';
+}
+function submitPost(){
+  const txt=document.getElementById('posttext').value.trim();
+  if(!txt)return;
+  const feed=document.getElementById('postfeed');
+  const hasImg=document.getElementById('imgpreview').style.display!=='none';
+  const imgEmoji=document.getElementById('fakeimg').textContent;
+  const post=document.createElement('div');
+  post.className='post';
+  post.innerHTML=`<div class="ph"><div class="av">⚔️</div><div style="flex:1"><div style="display:flex;align-items:center;gap:7px"><span class="pun">Батнасан</span><span class="pbdg">AOT фан</span></div><div class="pt">Дөнгөж сая</div></div></div>${hasImg?`<div class="pimg">${imgEmoji}</div>`:''}<div class="pcap"><strong>Батнасан</strong> ${txt}</div><div class="pact"><button class="ab">❤️ 0</button><button class="ab">💬 0</button><div style="flex:1"></div><button class="ab">🔖</button></div>`;
+  feed.insertBefore(post,feed.firstChild);
+  document.getElementById('posttext').value='';
+  removeImg();
+}
+function switchPTab(el,target){
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('pgrid').style.display=target==='pgrid'?'grid':'none';
+  document.getElementById('pfriends').style.display=target==='pfriends'?'block':'none';
+  document.getElementById('pbadges').style.display=target==='pbadges'?'block':'none';
+}
+let t=7773;
+setInterval(()=>{
+  t--;if(t<0)t=604800;
+  const h=Math.floor(t/3600),m=Math.floor((t%3600)/60),s=t%60;
+  const el=document.getElementById('qtimer');
+  if(el)el.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+},1000);
+</script>
+</body>
+</html>
